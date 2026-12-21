@@ -58,11 +58,16 @@
  *                    a bare path in an email body is unclickable. A leading
  *                    "/public/" is stripped — files in public/ are served from
  *                    the ROOT in Next.js, so "/public/x.pdf" always 404s.
- *                    Defaults to /resume.pdf.
+ *                    Defaults to RESUME_PATH from lib/resume_request, which
+ *                    is the path the hero's download button uses too. Leave
+ *                    this UNSET unless the PDF is hosted off-site: a stale
+ *                    value here overrides the code and is how the download
+ *                    broke before.
  *   RESEND_ENDPOINT  test seam only. Point it at a local mock to exercise this
  *                    route without sending real email. Leave unset in prod.
  *
- * PREREQUISITE: public/resume.pdf must exist, or the link in the email 404s.
+ * PREREQUISITE: the file named by RESUME_PATH must exist in public/ — today
+ * public/resume/resume.pdf — or the link in the email 404s.
  */
 
 import {
@@ -70,6 +75,7 @@ import {
   hasErrors,
   normaliseRequest,
   validateResumeRequest,
+  RESUME_PATH,
   type ResumeRequest,
 } from "@/lib/resume_request";
 
@@ -134,7 +140,7 @@ function rateLimited(ip: string): boolean {
  */
 function resolveResumeUrl(origin: string): string {
   const raw = process.env.RESUME_URL?.trim();
-  if (!raw) return `${origin}/resume.pdf`;
+  if (!raw) return `${origin}${RESUME_PATH}`;
   if (/^https?:\/\//i.test(raw)) return raw;
   const path = raw.replace(/^\/?public\//i, "/").replace(/^\/?/, "/");
   return `${origin}${path}`;

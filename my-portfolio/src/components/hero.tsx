@@ -56,15 +56,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { RESUME_PATH } from "@/lib/resume_request";
 import { SECTIONS } from "@/lib/sections";
 
 /**
- * The resume, served straight from public/.
- *
- * Files in public/ are served from the SITE ROOT, so public/resume/x.pdf is
- * "/resume/x.pdf" — the "/public/" prefix is the classic way to 404 this.
+ * The resume, served straight from public/. The path itself lives in
+ * lib/resume_request (RESUME_PATH) so this button and the modal's download
+ * link cannot drift apart — which is exactly how they ended up pointing at
+ * two different files.
  */
-const RESUME_URL = "/resume/Temuulen_Wang_CV_SWE.pdf";
+const RESUME_URL = RESUME_PATH;
 
 /**
  * How wide the hero image box actually is, so next/image picks a sensible

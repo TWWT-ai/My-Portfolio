@@ -14,6 +14,23 @@
  * route directly with curl. Never rely on the browser having checked.
  */
 
+/**
+ * WHERE THE PDF LIVES — the single source of truth.
+ *
+ * Files in public/ are served from the SITE ROOT, so public/resume/resume.pdf
+ * is "/resume/resume.pdf". A "/public/" prefix in the URL always 404s.
+ *
+ * Both the hero's direct download link and the API route's email link read
+ * this, so renaming the PDF is a one-line change here. Setting RESUME_URL in
+ * the environment still overrides it (see resolveResumeUrl in the route), for
+ * the case where the PDF is hosted off-site.
+ *
+ * This constant exists because the two links previously held the filename
+ * separately and drifted apart — the hero pointed at one PDF while the modal
+ * pointed at a file that had been renamed, so the modal download 404'd.
+ */
+export const RESUME_PATH = "/resume/resume.pdf";
+
 export type InterviewAnswer = "yes" | "no";
 
 export type ResumeRequest = {
