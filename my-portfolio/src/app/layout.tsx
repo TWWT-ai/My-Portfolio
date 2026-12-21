@@ -25,6 +25,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import NavBar from "@/components/nav_bar";
 import Footer from "@/components/footer";
+import PageCurtain from "@/components/page_curtain";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <NavBar />
         {children}
         <Footer />
+        <PageCurtain />
       </body>
     </html>
   );

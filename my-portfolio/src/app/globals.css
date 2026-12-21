@@ -1908,3 +1908,87 @@ body {
     visibility: visible !important;
   }
 }
+
+/* ==========================================================================
+   Page curtain — the page transition.
+
+   On a click between the five main pages, a pixel-art penguin runs along the
+   bottom of the screen pulling a rope, and the new page is revealed behind
+   her like a curtain. Forward in the nav order (Home → About → Projects →
+   Experience → Contact) she runs left to right; backwards, right to left.
+
+   Driven by src/components/page_curtain.tsx, which sets
+   html[data-curtain=fwd|back] for the length of one view transition and
+   gives the runner and rope their own view-transition names. They exist only
+   in the NEW state, so the GIF keeps animating while she runs.
+   ========================================================================== */
+.curtain-runner {
+  position: fixed;
+  left: 0;
+  bottom: calc(var(--footer-h) - 2px);
+  width: 66px;
+  height: 72px;
+  image-rendering: pixelated;
+  z-index: 60;
+  pointer-events: none;
+  display: none;
+}
+.curtain-rope {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  z-index: 59;
+  pointer-events: none;
+  display: none;
+  background: linear-gradient(90deg, var(--ink) 0 3px, rgb(0 0 0 / 0.16) 3px, transparent);
+}
+html[data-curtain="back"] .curtain-rope {
+  background: linear-gradient(270deg, var(--ink) 0 3px, rgb(0 0 0 / 0.16) 3px, transparent);
+}
+
+html[data-curtain] {
+  --curtain-time: 1.7s;
+  --curtain-ease: cubic-bezier(0.42, 0.08, 0.58, 0.92);
+}
+html[data-curtain]::view-transition-old(root) { animation: none; }
+html[data-curtain="fwd"]::view-transition-new(root) { animation: curtain-from-left var(--curtain-time) var(--curtain-ease) both; }
+html[data-curtain="back"]::view-transition-new(root) { animation: curtain-from-right var(--curtain-time) var(--curtain-ease) both; }
+html[data-curtain]::view-transition-group(curtain-runner),
+html[data-curtain]::view-transition-group(curtain-rope) {
+  animation-duration: var(--curtain-time);
+  animation-timing-function: var(--curtain-ease);
+  animation-fill-mode: both;
+}
+html[data-curtain="fwd"]::view-transition-group(curtain-runner) { animation-name: runner-right; }
+html[data-curtain="back"]::view-transition-group(curtain-runner) { animation-name: runner-left; }
+html[data-curtain="fwd"]::view-transition-group(curtain-rope) { animation-name: rope-right; }
+html[data-curtain="back"]::view-transition-group(curtain-rope) { animation-name: rope-left; }
+html[data-curtain]::view-transition-new(curtain-runner),
+html[data-curtain]::view-transition-new(curtain-rope) { animation: none; }
+
+@keyframes curtain-from-left { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes curtain-from-right { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+/* The group's own transform is replaced here, so --runner-y (set from the
+   runner's measured position) keeps her on the same line. */
+@keyframes runner-right {
+  from { transform: translate(-55px, var(--runner-y)); }
+  92% { opacity: 1; }
+  to { transform: translate(calc(100vw - 55px), var(--runner-y)); opacity: 0; }
+}
+@keyframes runner-left {
+  from { transform: translate(calc(100vw - 11px), var(--runner-y)); }
+  92% { opacity: 1; }
+  to { transform: translate(-11px, var(--runner-y)); opacity: 0; }
+}
+@keyframes rope-right {
+  from { transform: translateX(-2px); }
+  92% { opacity: 1; }
+  to { transform: translateX(calc(100vw - 2px)); opacity: 0; }
+}
+@keyframes rope-left {
+  from { transform: translateX(calc(100vw - 16px)); }
+  92% { opacity: 1; }
+  to { transform: translateX(-16px); opacity: 0; }
+}
