@@ -29,7 +29,7 @@
  * separately and drifted apart — the hero pointed at one PDF while the modal
  * pointed at a file that had been renamed, so the modal download 404'd.
  */
-export const RESUME_PATH = "/resume/resume.pdf";
+export const RESUME_PATH = "/resume/Temuulen_Wang.pdf";
 
 export type InterviewAnswer = "yes" | "no";
 
