@@ -87,6 +87,22 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
+    slug: "water-gun-vs-toilet",
+    category: "Games",
+    art: "watergun",
+    title: "Water Gun vs Toilet",
+    tagline: "An arcade game in RISC-V assembly, running on an FPGA lab board.",
+    readmeExcerpt:
+      "Aim a water gun with one joystick and hit the toilet, which the other joystick can slide out of the way. It is about 1,800 lines of RV32I assembly for the University of Manchester's lab board. The processor has no multiply, divide or decimals, so the game does its own: fixed-point numbers, a sine table and a shift-and-add multiply turn the gun one degree at a time from a single sprite, and gravity bends the water into an arc. The screen, joysticks, LED face, buzzer and vibration motor are all driven directly.",
+    skills: ["RISC-V Assembly", "FPGA board", "Embedded", "Fixed-point maths"],
+    /* The repo is spelled "FGPA" on GitHub. repoUrl has to match it. */
+    repoUrl: "https://github.com/TWWT-ai/RISC-V-FGPA-Game",
+    createdAt: "2026-12-22T14:11:33Z",
+    updatedAt: "2026-12-22T14:24:04Z",
+    /* The bathroom blue from the game's own screen. */
+    theme: { color: "#1d4ed8", ink: "light" },
+  },
+  {
     slug: "nightshift",
     category: "Systems",
     art: "network",
