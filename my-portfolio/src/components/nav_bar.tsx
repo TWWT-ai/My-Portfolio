@@ -55,7 +55,7 @@ export default function NavBar() {
             control: a user looking at "TW" and saying "click TW" would not
             match anything. The name now contains BOTH strings, so it holds on
             either side of the breakpoint. */}
-        <Link href="/" className="logo-link" aria-label="TW — Temuulen Wang, home">
+        <Link href="/" className="logo-link" aria-label="TW Temuulen Wang, home">
           <span className="logo-mark">TW</span>
           <span className="logo-text">Temuulen Wang</span>
         </Link>

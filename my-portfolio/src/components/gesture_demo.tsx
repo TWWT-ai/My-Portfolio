@@ -8,10 +8,14 @@
  * asks for the camera, then downloads the network and runs it in
  * public/lab/gesture-worker.js. No picture leaves the browser.
  *
+ * FAST MODE. Using several CPU cores needs headers that only /lab?camera=on sends
+ * (see next.config.ts), so the button first reloads the page at that address,
+ * which then starts by itself. A browser that still says no runs on one core.
+ *
  * The camera is switched off when the visitor presses Stop or leaves the page.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 const GESTURES = ["call", "dislike", "like", "ok", "one", "palm", "peace", "rock", "stop", "three"];
 
@@ -205,6 +209,25 @@ export default function GestureDemo() {
     worker.postMessage({ type: "load" });
   };
 
+  const begin = () => {
+    if (window.crossOriginIsolated) return void start();
+    setPhase("starting");
+    // A full page load on purpose: router.push() would keep the old headers.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/lab?camera=on");
+  };
+
+  const startAfterReload = useEffectEvent(() => {
+    // Drop "?camera=on", so refreshing or sharing the page does not ask again.
+    window.history.replaceState(null, "", "/lab");
+    start();
+  });
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("camera")) return;
+    const timer = setTimeout(startAfterReload);
+    return () => clearTimeout(timer);
+  }, []);
+
   const live = phase === "live";
   const sure = reading.label !== null && reading.score >= SURE;
   const answer = sure ? reading.label : reading.label ? "Not sure" : "No hand yet";
@@ -267,7 +290,7 @@ export default function GestureDemo() {
           {onCamera ? (
             <button type="button" className="btn" onClick={() => stop()}>Stop camera</button>
           ) : (
-            <button type="button" className="btn" disabled={phase === "starting"} onClick={start}>
+            <button type="button" className="btn" disabled={phase === "starting"} onClick={begin}>
               {phase === "starting" ? "Waiting for the camera" : phase === "failed" ? "Try again" : "Use my camera"}
             </button>
           )}

@@ -8,20 +8,26 @@ const nextConfig: NextConfig = {
       {
         /**
          * "Cross-origin isolation" lets the Lab's neural network use several
-         * CPU cores instead of one. It must cover every page, because a
-         * visitor usually reaches /lab by a client-side navigation, which
-         * keeps the headers of the page they landed on.
+         * CPU cores, about four times faster than one. The browser only grants
+         * it to a freshly loaded page, so "Use my camera" reloads the Lab as
+         * /lab?camera=on (see gesture_demo.tsx), and only that address asks for it.
          *
-         * The cost: images, scripts or iframes from OTHER sites are blocked
-         * unless that site opts in. Everything here is self-hosted, so nothing
-         * is affected today. Remember this if you ever embed a YouTube video.
+         * Do NOT put these on every page. Lighthouse cannot measure a page
+         * with this opener policy: every performance item fails with
+         * NO_NAVSTART. They also block images and iframes from other sites.
          */
-        source: "/:path*",
+        source: "/lab",
+        has: [{ type: "query", key: "camera" }],
         headers: [
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
         ],
       },
+      // Workers started by an isolated page must opt in as well.
+      ...["/lab/gesture-worker.js", "/ort/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "Cross-Origin-Embedder-Policy", value: "require-corp" }],
+      })),
       {
         // Cached for good. Rename the file (v2, v3...) when the model changes.
         source: "/models/:path*",

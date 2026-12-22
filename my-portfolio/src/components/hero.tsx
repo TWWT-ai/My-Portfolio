@@ -25,8 +25,9 @@ import { useEffect, useRef, useState } from "react";
 import { RESUME_PATH } from "@/lib/resume_request";
 import { SECTIONS } from "@/lib/sections";
 
-/** The portrait takes roughly the right-hand half from 768px up. */
-const HERO_IMAGE_SIZES = "(min-width: 768px) 50vw, 340px";
+/** The portrait's real width: half the page minus gaps, and never over 574px. */
+const HERO_IMAGE_SIZES =
+  "(min-width: 1280px) 574px, (min-width: 768px) calc(49vw - 50px), 340px";
 
 /**
  * Above the default 75 because both images are PIXEL ART, and lossy codecs
@@ -229,8 +230,9 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* next/image with `priority` rather than CSS backgrounds: smaller
-              files, and the browser finds them before the CSS has loaded. */}
+          {/* next/image rather than CSS backgrounds: smaller files, and the
+              browser finds them before the CSS has loaded. The penguin goes
+              first, because it is what visitors see first. */}
           <div
             className="hero-media"
             onClick={() => {
@@ -246,7 +248,8 @@ export default function Hero() {
                   src="/penguin-cut.png"
                   alt="Pixel art of a character in a penguin hat"
                   fill
-                  priority
+                  loading="eager"
+                  fetchPriority="high"
                   quality={HERO_IMAGE_QUALITY}
                   sizes={HERO_IMAGE_SIZES}
                   className="hero-img"
@@ -257,7 +260,8 @@ export default function Hero() {
                   src="/avatar-cut.png"
                   alt="Pixel-art portrait of Temuulen Wang"
                   fill
-                  priority
+                  loading="eager"
+                  fetchPriority="low"
                   quality={HERO_IMAGE_QUALITY}
                   sizes={HERO_IMAGE_SIZES}
                   className="hero-img"
