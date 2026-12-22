@@ -27,6 +27,8 @@ const MIN_COVERED = 0.004;
 
 const WIDTH = 960;
 const HEIGHT = 720;
+const BOX_COLOUR = "#6dff8a";
+const BOX_WIDTH = 6;
 
 type Overlay = { box: number[]; mask: CanvasImageSource };
 type Reading = { label: string | null; score: number; ms?: number };
@@ -35,14 +37,6 @@ type Phase = "sample" | "starting" | "loading" | "live" | "failed";
 /** The network's output on /lab/sample.webp. */
 const SAMPLE_BOX = [0.383, 0.244, 0.244, 0.455];
 const SAMPLE_READING: Reading = { label: "rock", score: 0.996 };
-
-const loadImage = (src: string) =>
-  new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new window.Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = src;
-  });
 
 /** The largest centred 4:3 area, the shape the network was trained on. */
 function crop(video: HTMLVideoElement): [number, number, number, number] {
@@ -84,24 +78,6 @@ export default function GestureDemo() {
 
   // Leaving the page switches the camera off and stops the worker.
   useEffect(() => () => shutdown.current(), []);
-
-  // The sample picture.
-  useEffect(() => {
-    if (onCamera) return;
-    let current = true;
-    Promise.all([loadImage("/lab/sample.webp"), loadImage("/lab/sample-mask.png")])
-      .then(([picture, mask]) => {
-        const ctx = canvasRef.current?.getContext("2d");
-        if (!current || !ctx) return;
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(picture, 0, 0, WIDTH, HEIGHT);
-        drawOverlay(ctx, { box: SAMPLE_BOX, mask }, { showOutline, showBox });
-      })
-      .catch(() => {}); // the text beside it still says what it shows
-    return () => {
-      current = false;
-    };
-  }, [onCamera, showOutline, showBox]);
 
   // The camera picture, mirrored so it behaves like a mirror.
   useEffect(() => {
@@ -235,17 +211,38 @@ export default function GestureDemo() {
   return (
     <section className="demo" id="gesture" aria-labelledby="gesture-title">
       <div className="stage">
-        <canvas
-          ref={canvasRef}
-          width={WIDTH}
-          height={HEIGHT}
-          role="img"
-          aria-label={
-            onCamera
-              ? "Your camera, with the hand marked"
-              : "Sample picture of a hand making the rock sign, with a box and an outline around it"
-          }
-        />
+        {onCamera ? (
+          <canvas
+            ref={canvasRef}
+            width={WIDTH}
+            height={HEIGHT}
+            role="img"
+            aria-label="Your camera, with the hand marked"
+          />
+        ) : (
+          /* Plain markup, not the canvas: drawing the sample from JavaScript
+             blocked the page while it loaded. */
+          <svg
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Sample picture of a hand making the rock sign, with a box and an outline around it"
+          >
+            <image href="/lab/sample.webp" width={WIDTH} height={HEIGHT} />
+            {showOutline && <image href="/lab/sample-mask.png" width={WIDTH} height={HEIGHT} />}
+            {showBox && (
+              <rect
+                x={SAMPLE_BOX[0] * WIDTH}
+                y={SAMPLE_BOX[1] * HEIGHT}
+                width={SAMPLE_BOX[2] * WIDTH}
+                height={SAMPLE_BOX[3] * HEIGHT}
+                fill="none"
+                stroke={BOX_COLOUR}
+                strokeWidth={BOX_WIDTH}
+              />
+            )}
+          </svg>
+        )}
         <video ref={videoRef} muted playsInline aria-hidden="true" tabIndex={-1} />
         <span className={`stage-pill${onCamera ? " is-live" : ""}`}>
           {onCamera ? "Camera on" : "Sample picture"}
@@ -316,8 +313,8 @@ function drawOverlay(
 ) {
   if (showOutline) ctx.drawImage(mask, 0, 0, WIDTH, HEIGHT);
   if (showBox) {
-    ctx.strokeStyle = "#6dff8a";
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = BOX_COLOUR;
+    ctx.lineWidth = BOX_WIDTH;
     ctx.strokeRect(x * WIDTH, y * HEIGHT, w * WIDTH, h * HEIGHT);
   }
 }

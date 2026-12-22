@@ -363,59 +363,6 @@ body {
   .cta-label-text { padding: 13px 33px; font-size: 16px; }
 }
 
-/* ---------- Menu CTA (same pill, smaller) --------------------------------- */
-.menu-cta-wrap { margin-top: 32px; }
-.menu-cta-btn {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  border: none;
-  background: none;
-  cursor: pointer;
-  border-radius: 9999px;
-  padding: 6px;
-  gap: 8px;
-  text-decoration: none;
-}
-.menu-cta-bg {
-  position: absolute;
-  top: 5px;
-  bottom: 5px;
-  left: 8px;
-  width: calc(100% - 8px - 8px - 38px - 8px);
-  border-radius: 9999px;
-  background: #fff;
-  z-index: 0;
-  transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-.menu-cta-btn:hover .menu-cta-bg { width: calc(100% - 12px); }
-.menu-cta-text {
-  position: relative;
-  z-index: 1;
-  color: var(--ink);
-  font-weight: 500;
-  font-size: 14px;
-  padding: 8px 40px;
-  white-space: nowrap;
-}
-.menu-cta-circle {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--btn);
-  flex-shrink: 0;
-  transition: transform 0.3s ease;
-}
-.menu-cta-circle path { stroke: var(--ink); }
-.menu-cta-btn:hover .menu-cta-circle { transform: translateX(-4px); }
-
 /* ---------- Fixed navigation ---------------------------------------------- */
 .logo-wrapper {
   position: fixed;
@@ -493,6 +440,14 @@ body {
 .burger-btn.open { background: var(--btn); }
 .burger-btn:hover .bar,
 .burger-btn.open .bar { background: var(--ink); }
+/* The page links are in the header from 900px up, so the button stops promising
+   a list of pages and shows a prompt for the terminal instead. */
+.burger-prompt { display: none; font: 600 20px/1 var(--font-geist-mono), monospace; color: var(--cream); }
+.burger-btn:hover .burger-prompt { color: var(--ink); }
+@media (min-width: 900px) {
+  .burger-btn:not(.open) .burger-prompt { display: block; }
+  .burger-btn:not(.open) .bar { display: none; }
+}
 /* `.open` is toggled from nav_bar.tsx — bars cross into an X. */
 .burger-btn.open .bar:first-child { transform: rotate(45deg) translate(2px, 2px); }
 .burger-btn.open .bar:last-child { transform: rotate(-45deg) translate(2px, -2px); }
@@ -510,10 +465,12 @@ body {
   background: rgba(16, 36, 58, 0.96);
   backdrop-filter: blur(26px);
   -webkit-backdrop-filter: blur(26px);
-  padding: 90px 32px 32px 32px;
+  padding: 32px 20px 20px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  max-height: calc(100dvh - 14px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   transition: top 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s ease;
 }
 .menu-panel.open {
@@ -522,20 +479,26 @@ body {
   pointer-events: auto;
 }
 @media (min-width: 768px) {
-  .menu-panel { left: auto; right: 7px; width: 420px; padding: 60px; }
+  .menu-panel { left: auto; right: 7px; width: 480px; padding: 36px 28px 28px; }
   .menu-panel.open { top: 7px; }
 }
 
+/* Phones and tablets only: from 900px up the header shows these links. The
+   space on the right keeps them clear of the close button. */
 .menu-panel nav {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  gap: 4px;
+  padding-right: 80px;
+  margin-bottom: 24px;
+}
+@media (min-width: 900px) {
+  .menu-panel nav { display: none; }
 }
 .menu-panel nav a {
   color: var(--cream);
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 500;
-  line-height: 130%;
+  line-height: 36px;
   text-decoration: none;
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
@@ -543,39 +506,91 @@ body {
   opacity: 0.65;
   transform: translateX(6px);
 }
-@media (min-width: 768px) {
-  .menu-panel nav a { font-size: 40px; }
-}
 
-.menu-contact {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin-top: 32px;
+/* ---------- Mini terminal (components/terminal.tsx) ------------------------ */
+.term-title {
+  margin-bottom: 16px;
+  color: var(--cream);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 130%;
 }
-.menu-email {
-  color: #a9bccc;
-  font-size: 18px;
-  text-decoration: none;
-  transition: color 0.3s ease;
+@media (min-width: 900px) {
+  .term-title { margin-bottom: 28px; font-size: 28px; }
 }
-.menu-email:hover { color: var(--cream); }
-@media (min-width: 768px) {
-  .menu-email { font-size: 20px; }
+.term-loading { min-height: 480px; }
+.term-box {
+  border-radius: 14px;
+  background: #0a1828;
+  font: 400 14px/22px var(--font-geist-mono), monospace;
 }
-.menu-socials {
-  display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
+.term-box:focus-within { outline: 2px solid var(--btn); }
+.term-screen {
+  position: relative; /* terminal.tsx measures entries from here */
+  height: 200px;
+  padding: 14px 16px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: #a9d8ea;
+  overflow-wrap: anywhere;
 }
-.menu-socials a {
-  color: #a9bccc;
-  font-size: 14px;
+.term-screen:focus-visible { outline: none; } /* the box above shows it */
+.term-entry { margin-bottom: 12px; }
+.term-typed { color: var(--cream); }
+.term-typed span, .term-prompt > span { color: var(--btn); }
+.term-link {
+  display: block;
+  padding: 1px 0;
+  color: var(--cream);
+  text-align: left;
   text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color 0.3s ease;
+  text-decoration-color: #6f8aa0;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
-.menu-socials a:hover { color: var(--cream); }
+.term-link:hover { color: var(--btn); text-decoration-color: currentColor; }
+.term-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.term-prompt input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  caret-color: var(--btn);
+  font: inherit;
+  font-size: 16px; /* below 16px, iPhones zoom the page on focus */
+  outline: none;
+}
+.term-prompt input::placeholder { color: #8ba1b5; opacity: 1; }
+
+.term-guide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.term-guide button {
+  width: 100%;
+  height: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.term-guide button:hover { background: rgba(255, 255, 255, 0.16); }
+.term-guide code { display: block; color: var(--btn); font: 500 15px/22px var(--font-geist-mono), monospace; }
+.term-guide span { display: block; color: #c9d8e4; font-size: 13px; line-height: 18px; }
 
 /* ---------- Hero ---------------------------------------------------------- */
 /* Text on the left, portrait on the right, a coloured strip of section links along
@@ -1116,11 +1131,11 @@ main > .hero:first-child :is(.word-reveal, .hero-sub, .cta-animate),
 .lab-note { position: relative; z-index: 1; max-width: 78ch; margin: 12px 0 44px; font-size: 14px; line-height: 155%; color: var(--muted); }
 
 .stage { position: relative; aspect-ratio: 4 / 3; background: #2c7f99; }
-.stage canvas { display: block; width: 100%; height: 100%; }
+.stage canvas, .stage svg { display: block; width: 100%; height: 100%; }
 /* Side by side, the picture fills the taller of the two columns. */
 @media (min-width: 900px) {
   .stage { aspect-ratio: auto; min-height: 480px; }
-  .stage canvas { position: absolute; inset: 0; object-fit: cover; }
+  .stage canvas, .stage svg { position: absolute; inset: 0; object-fit: cover; }
 }
 .stage video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .stage-pill { position: absolute; left: 14px; top: 14px; padding: 4px 12px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; }
