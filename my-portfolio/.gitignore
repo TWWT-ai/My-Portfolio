@@ -44,3 +44,6 @@ next-env.d.ts
 
 /src/generated/prisma
 /public/resume/Temuulen_Wang_CV_SWE.pdf
+
+# copied from node_modules by scripts/copy_ort.mjs
+/public/ort/

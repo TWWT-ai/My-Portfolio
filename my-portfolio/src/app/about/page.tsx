@@ -14,7 +14,9 @@
  * PROSE IS NOW REAL (was placeholder). Every claim below is drawn from
  * public/resume/Temuulen_Wang_CV_SWE.pdf — the same figures, the same dates —
  * so the page and the CV cannot drift apart and contradict each other in front
- * of the same recruiter. If you edit the CV, edit this too.
+ * of the same recruiter. If you edit the CV, edit this too. The one exception is
+ * the robotics paragraph: its figures come from the Spyder-Project repo's
+ * Simulation/README.md.
  *
  * WHY IT READS THE WAY IT DOES. An about page is not a skills list; the skills
  * are already on /projects, with the repos attached. The person reading this
@@ -27,7 +29,7 @@
  * No new CSS. It reuses .about-lead / .about-prose / .about-outro exactly as
  * they were, so the layout, the sprite positions and the mobile behaviour are
  * all untouched — the only thing that changed on this page is the words.
- * Length is 6 paragraphs, which is what the column was designed around.
+ * Length is 6 paragraphs (lead, four picture rows, outro).
  */
 
 import Image from "next/image";
@@ -36,12 +38,13 @@ import { FloatingSprites } from "@/components/pixel_sprites";
 /**
  * One picture per body paragraph, alternating left / right down the page.
  *
- * THESE ARE OTHER PEOPLE'S IMAGES. Each carries a visible credit linking back
- * to its source, rendered under the frame. A credit is not a licence — if one
+ * ALL BUT THE LAST ARE OTHER PEOPLE'S IMAGES (spyder.jpg is a render of
+ * Temuulen's own robot, so its caption links to the project). Each carries a
+ * visible credit linking back to its source, rendered under the frame. A credit is not a licence — if one
  * has to come out, drop its `credit`/`href` and point `src` at
  * /about/placeholder-N.svg; nothing else needs to change.
  *
- * All three are the SAME box (880x660, 4:3) — the brief asked for one size, and
+ * All of them are the SAME box (880x660, 4:3) — the brief asked for one size, and
  * a consistent frame is what makes an alternating column read as a rhythm
  * rather than a scrapbook. Swap the files in public/about/ for real pictures
  * and nothing here has to change, as long as the replacements are 4:3; a
@@ -69,6 +72,12 @@ const FIGURES = [
     alt: "Pixel-art volleyball",
     credit: "Pixel art by Vecteezy",
     href: "https://www.vecteezy.com/vector-art/26361788-pixel-art-illustration-volley-ball-pixelated-volley-ball-sports-volley-ball-icon-pixelated-for-the-pixel-art-game-and-icon-for-website-and-video-game-old-school-retro",
+  },
+  {
+    src: "/about/spyder.jpg",
+    alt: "Simulation render of Spyder, a six-legged walking robot with orange feet and teal legs",
+    credit: "Spyder — my six-legged robot, on GitHub",
+    href: "https://github.com/TWWT-ai/Spyder-Project",
   },
 ] as const;
 
@@ -177,6 +186,17 @@ export default function AboutPage() {
             every point runs through at least two other people. 
             I now play for the University of Manchester Volleyball Club men's 1 team. 
             It turns out the thing I like about a good team on court is the same thing I like about a good codebase — everything only works because someone else set it up for you.
+          </p>
+        </AboutRow>
+
+        <AboutRow index={3}>
+          <p>
+            Off the court, the other thing that stuck is robotics.
+            I designed Spyder, a six-legged walking robot with 18 servo joints, three in each leg.
+            The hard part is that a design can look finished on screen and still be wrong:
+            one joint seemed fine until it had to turn, and then it cut up to 2.5 mm into the frame around it.
+            I trimmed the frame, and now Spyder walks and turns in simulation without its legs hitting each other.
+            A real floor will be a much harder test.
           </p>
         </AboutRow>
 

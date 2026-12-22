@@ -46,9 +46,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Temuulen Wang — Full-Stack Developer",
+  title: "Temuulen Wang — Computer Vision, Robotics and AI",
   description:
-    "Portfolio of Temuulen Wang: full-stack developer building fast, data-driven products with TypeScript, Next.js and PostgreSQL.",
+    "Portfolio of Temuulen Wang, a Computer Science student at Manchester who builds software that sees and moves. Includes demos you can try in the browser.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

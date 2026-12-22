@@ -1,15 +1,10 @@
 /**
- * ADDED — single source of truth for the site's four top-level sections.
+ * Single source of truth for the site's top-level sections.
  *
- * Both the home-page hero cards (`src/components/hero.tsx`) and the burger
- * menu panel (`src/components/nav_bar.tsx`) map over this array, so the two
- * navigation surfaces can never drift out of sync. Add or reorder a section
- * here and it updates in both places.
- *
- * NOTE: `/experience` does not have a `page.tsx` yet — the link is wired up
- * ready for it, but it will 404 until `src/app/experience/page.tsx` exists.
- * The other three routes (/about, /projects, /contact) already exist and were
- * deliberately left untouched by this change.
+ * The home-page strip (components/hero.tsx), the header and burger menu
+ * (components/nav_bar.tsx) and the page-transition order
+ * (components/page_curtain.tsx) all map over this array, so they cannot drift
+ * out of sync. Add or reorder a section here and it updates everywhere.
  */
 
 export type Section = {
@@ -17,8 +12,7 @@ export type Section = {
   index: string;
   title: string;
   href: string;
-  /** Short summary under the title. Keep it to ~60 chars so the card stays
-   *  one line on desktop — four two-line cards no longer fit above the fold. */
+  /** Short line under the title on the home page. Keep it to ~30 chars. */
   description: string;
 };
 
@@ -27,28 +21,30 @@ export const SECTIONS: Section[] = [
     index: "01",
     title: "About Me",
     href: "/about",
-    description:
-      "Background, the tools I reach for, and what I'm looking for next.",
+    description: "Who I am, on and off court",
   },
   {
     index: "02",
     title: "Projects",
     href: "/projects",
-    description:
-      "Case studies — problem, approach, stack and result.",
+    description: "What I built and what broke",
   },
   {
     index: "03",
-    title: "Experience",
-    href: "/experience",
-    description:
-      "Roles, education and the outcomes I actually shipped.",
+    title: "Lab",
+    href: "/lab",
+    description: "Demos you can use right here",
   },
   {
     index: "04",
+    title: "Experience",
+    href: "/experience",
+    description: "Work and hackathons",
+  },
+  {
+    index: "05",
     title: "Contact Me",
     href: "/contact",
-    description:
-      "Start a project, ask a question, or just say hello.",
+    description: "Say hello",
   },
 ];

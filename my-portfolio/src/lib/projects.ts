@@ -15,12 +15,17 @@
  *   createdAt     <- repo.created_at        (ISO 8601)
  *   updatedAt     <- repo.pushed_at         (ISO 8601)
  *
- * The page sorts on `createdAt` descending, so ordering is data-driven — you
- * never reorder this array by hand.
+ * Projects with a story page come first, then newest first by `createdAt`, so
+ * ordering is data-driven — you never reorder this array by hand.
  *
- * `readmeExcerpt` is the field the README-import feature will write to. Keep it
- * to roughly 100 words: the card shows it clamped and "View more" expands it in
- * place. Anything much longer just makes the expanded card overflow the grid.
+ *   category   which filter chip on /projects shows it
+ *   art        its pixel picture, see src/components/pixel_art.tsx
+ *   team       true adds the "Team" badge
+ *   tryHref    adds the "Try it" badge
+ *   storyHref  where the card goes when clicked. Without it, the card opens in
+ *              place to show readmeExcerpt, skills and links.
+ *
+ * `readmeExcerpt` is shown when a card is opened. Keep it to about 100 words.
  *
  * `theme` drives the hover treatment while the card is hovered. The two kinds
  * behave differently on purpose:
@@ -33,18 +38,21 @@
  *
  * The five newest entries carry images; the rest keep their solid colours.
  *
- * REAL CONTENT. Every entry below is a public repo on github.com/TWWT-ai, and
- * `createdAt` / `updatedAt` are the actual `created_at` / `pushed_at` values
+ * REAL CONTENT. Except where noted, every entry is a public repo on
+ * github.com/TWWT-ai, and `createdAt` / `updatedAt` are the actual `created_at` / `pushed_at` values
  * read from the GitHub API on 2026-10-25 — not estimates. Five of these used
  * to carry a placeholder-date marker; the dates are now the real ones, and
  * several were out by a day or two.
  *
- * STILL MISSING, and deliberately so: Spyder-Project, Volley-Posture-Tracker,
- * GDG-TW and MU0- are public but have little or nothing in them yet. Six more
- * repos (Loop-Visualizer, While-compiler, Gravity-Simulator, 3D-model-generator,
- * FitMe, OpenCV) exist on the machine with TWWT-ai remotes but are PRIVATE, so
- * a card for them would link to a 404 until they are made public.
+ * PRIVATE REPOS. While-compiler and Gravity-Simulator are
+ * private, so their entries have no `repoUrl`: a link would 404. Add it once a
+ * repo is public. Their `createdAt` is the date of the first commit.
  */
+
+import type { ArtName } from "@/components/pixel_art";
+
+export const CATEGORIES = ["AI & Vision", "Systems", "Robotics", "Web", "Games"] as const;
+export type Category = (typeof CATEGORIES)[number];
 
 export type ProjectTheme = {
   /** Solid background colour applied to the whole page on hover. */
@@ -64,6 +72,11 @@ export type Project = {
   tagline: string;
   readmeExcerpt: string;
   skills: string[];
+  category: Category;
+  art: ArtName;
+  team?: boolean;
+  tryHref?: string;
+  storyHref?: string;
   repoUrl?: string;
   liveUrl?: string;
   /** ISO 8601. Sort key — newest first. */
@@ -74,18 +87,56 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
+    slug: "nightshift",
+    category: "Systems",
+    art: "network",
+    team: true,
+    storyHref: "/projects/nightshift",
+    title: "NIGHTSHIFT",
+    tagline: "Plans security updates for fictional hospital gateways.",
+    readmeExcerpt:
+      "A SpyHack team project. It combines public vulnerability data with a made-up hospital network, then uses a solver to choose when each gateway can be updated without cutting off care.",
+    skills: ["Python", "OR-Tools", "Optimisation", "Security data"],
+    repoUrl: "https://github.com/TWWT-ai/SPYHack",
+    createdAt: "2026-12-12T00:00:00Z",
+    theme: { color: "#14384a", ink: "light" },
+  },
+  {
+    slug: "while-interpreter",
+    category: "Systems",
+    art: "code",
+    tryHref: "/lab#playground",
+    storyHref: "/lab#playground",
+    title: "While Interpreter",
+    tagline: "A lexer, parser and stepper for a tiny language.",
+    readmeExcerpt:
+      "An interpreter for the While language, with line and column error messages, single-step execution and a step limit for programs that never end.",
+    skills: ["Python", "Parsing", "Semantics"],
+    createdAt: "2026-05-24T00:00:00Z",
+    theme: { color: "#0d2733", ink: "light" },
+  },
+  {
+    slug: "gravity-simulator",
+    category: "Games",
+    art: "gravity",
+    title: "Gravity Simulator",
+    tagline: "Objects fall, collide and get thrown in 3D.",
+    readmeExcerpt:
+      "A desktop simulator with several objects in one scene. You can add, drag, duplicate and edit them while they fall under gravity and collide with the ground and each other. Letting go of a dragged object throws it at the speed you were moving.",
+    skills: ["C++20", "OpenGL", "ImGui", "CMake"],
+    createdAt: "2026-05-27T00:00:00Z",
+    theme: { color: "#a9dcea" },
+  },
+  {
     slug: "cambridge-battlecode",
+    category: "Games",
+    art: "battle",
+    team: true,
+    storyHref: "/projects/cambridge-battlecode",
     title: "Cambridge Battlecode",
     tagline: "Competition bot for Battlecode, written in C++.",
-    /**
-     * PROVISIONAL WRITE-UP. This repo's README is a single heading line, so
-     * unlike every other entry here the text below is reconstructed from the
-     * repository's structure rather than from the author's own description.
-     * Replace it once the README exists — and note that anyone clicking through
-     * from this card currently lands on a repo that explains nothing.
-     */
     readmeExcerpt:
-      "A bot for the Battlecode programming competition, where two sides play a real-time strategy game and nothing moves at match time except code written beforehand. The repository is laid out around that loop: bots/ holds strategy implementations, tools/ the scripts that run them, and analysis/ the output used to judge which one survives. GameRules.md and BotAPICpp.md sit alongside as working references for the engine and its C++ API. Written in C++, where the binding constraint is a per-turn compute budget rather than a deadline.",
+      "A bot for a turn-based strategy game where nothing moves at match time except code written beforehand. Each team drafts champions, clears monster camps for gems and gold, and carries gems to altars; the first to 1,000 gems wins. The bot drafts for each map, funnels gold to its strongest champions, then fights as a squad.",
     skills: ["C++", "Game AI", "Pathfinding", "Competition"],
     repoUrl: "https://github.com/TWWT-ai/Cambridge-Battlecode",
     createdAt: "2026-10-24T00:00:00Z",
@@ -94,6 +145,8 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "internship-tracker",
+    category: "Web",
+    art: "tracker",
     title: "Internship Tracker",
     /* The repo is spelled "Intership-Tracker" on GitHub — a typo in the repo
        name, not here. repoUrl has to match the real name or it 404s; the slug
@@ -113,10 +166,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "my-portfolio",
+    category: "Web",
+    art: "portfolio",
     title: "Personal Portfolio",
-    tagline: "This site — Next.js, Prisma and PostgreSQL.",
+    tagline: "This site, built with Next.js and TypeScript.",
     readmeExcerpt:
-      "A production-shaped portfolio rather than a static template. The public pages are Server Components reading from PostgreSQL through Prisma, with incremental static regeneration so content updates without a redeploy. The home page pairs a cursor-tracked spotlight reveal with a navigation grid, and the whole layout is measured to land in a single viewport at laptop heights. Contact submissions are validated with a shared Zod schema on both client and server, stored, and forwarded by email.",
+      "The site you are on. Pages are mostly Server Components rendering from typed arrays, so there is no database between a visitor and the content. Hovering a project repaints the whole page, a pixel penguin pulls the next page in behind her, and the Lab runs a neural network and a small language interpreter entirely in your browser. PostgreSQL, through Prisma, stores resume enquiries.",
     skills: ["TypeScript", "Next.js", "Prisma", "PostgreSQL", "CSS"],
     repoUrl: "https://github.com/TWWT-ai/My-Portfolio",
     liveUrl: "https://temuulen-wang.vercel.app/",
@@ -126,6 +181,10 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "rgb-d-gesture-recognition",
+    category: "AI & Vision",
+    art: "gesture",
+    tryHref: "/lab",
+    storyHref: "/projects/rgb-d-gesture-recognition",
     title: "RGB-D Gesture Recognition",
     tagline: "Multi-task deep learning: detect, segment and classify hand gestures from RGB-D.",
     readmeExcerpt:
@@ -147,6 +206,8 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "simple-claude-code",
+    category: "AI & Vision",
+    art: "agent",
     title: "Simple Claude Code",
     tagline: "A coding agent that edits files and runs commands until the task is done.",
     readmeExcerpt:
@@ -159,6 +220,9 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "musicmate",
+    category: "Web",
+    art: "music",
+    team: true,
     title: "MusicMate",
     tagline: "Music-based social matching for University of Manchester students.",
     readmeExcerpt:
@@ -176,6 +240,8 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "http-server",
+    category: "Systems",
+    art: "http",
     title: "HTTP Server",
     tagline: "An HTTP/1.1 server written from scratch in Java.",
     readmeExcerpt:
@@ -188,6 +254,8 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "python-powershell",
+    category: "Systems",
+    art: "shell",
     title: "Python PowerShell",
     tagline: "A shell, reimplemented in Python.",
     readmeExcerpt:
@@ -200,6 +268,8 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "pygame-pve",
+    category: "Games",
+    art: "arena",
     title: "PvE Arena Game",
     tagline: "A player-versus-enemy game built with Pygame.",
     readmeExcerpt:
@@ -212,6 +282,8 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "robosoc-buggy",
+    category: "Robotics",
+    art: "buggy",
     title: "Robosoc Buggy",
     tagline: "Arduino-controlled robotics buggy, programmed in C++.",
     readmeExcerpt:
@@ -224,8 +296,10 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-/** Newest first. The page always renders through this, never the raw array. */
-export const projectsByNewest = (): Project[] =>
+/** Story pages first, then newest first. The page never renders the raw array. */
+export const projectsInOrder = (): Project[] =>
   [...PROJECTS].sort(
-    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+    (a, b) =>
+      Number(Boolean(b.storyHref)) - Number(Boolean(a.storyHref)) ||
+      Date.parse(b.createdAt) - Date.parse(a.createdAt),
   );

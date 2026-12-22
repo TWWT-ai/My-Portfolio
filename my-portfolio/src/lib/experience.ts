@@ -1,45 +1,11 @@
 /**
- * Role and education data for /experience. REAL CONTENT — taken from the CV in
- * public/resume/, so the two say the same thing to the same recruiter.
+ * Work entries for /experience. REAL CONTENT — taken from the CV in
+ * public/resume/, so the two say the same thing to the same recruiter. Keep
+ * the numbers when you edit; they are the whole point.
  *
- * Intentionally the SAME SHAPE as Project in ./projects.ts, because /experience
- * reuses the exact grid, hover-background and reveal-on-hover mechanics. The
- * shared card component (src/components/entry_grid.tsx) is typed against the
- * common fields, so anything true of a project card is true of an experience
- * card.
- *
- * Field mapping differs only in meaning:
- *   title    -> role or qualification
- *   tagline  -> organisation
- *   period   -> "2024 — Present"; display only, never sorted on
- *   summary  -> the ~100-word write-up (Project calls this readmeExcerpt)
- *   skills   -> what you actually used
- *   createdAt-> START date, ISO 8601. Sort key, newest first.
- *
- * WHY THE ORDER LOOKS LIKE IT DOES. Sorting is on `createdAt`, the start date,
- * so Manchester (Sep 2025) sits above UCL (Jun 2025) even though UCL finished
- * first. That is the convention on a CV and it keeps the newest thing you began
- * at the top. If you would rather sort on end date, that is a change to
- * experienceByNewest() at the bottom of this file, not to the data.
- *
- * Bullets from the CV are rewritten as prose here, because the card reveals a
- * paragraph rather than a list — but every number survives the translation
- * intact. Do not soften them; the numbers are the whole point.
- *
- * PICKING A `theme.color`: GO CLEARLY DARK OR CLEARLY LIGHT, NOT MID-TONE.
- *
- * Hovering a card repaints the whole page in its theme, and the page eyebrow
- * ("03 — EXPERIENCE") is drawn in an accent that flips with `ink` — the bright
- * blue on dark themes, the deep teal on light ones. A mid-tone background is
- * too dark for one and too light for the other, so neither clears 4.5:1. Three
- * of these five were originally mid-tones and measured 2.99, 3.05 and 3.18:1;
- * they are darkened/lightened here to 4.7-4.8:1 worst case.
- *
- * Lighthouse will not catch this — it never hovers anything. Check by hand, or
- * keep every colour either above roughly 78% or below 35% lightness.
+ * Sorted on `createdAt` (the START date), newest first. `period` is display
+ * only. `storyHref` adds a "Read the story" link.
  */
-
-import type { ProjectTheme } from "./projects";
 
 export type ExperienceKind = "work" | "education";
 
@@ -56,7 +22,7 @@ export type Experience = {
   skills: string[];
   /** ISO 8601 START date. Sort key — newest first. */
   createdAt: string;
-  theme: ProjectTheme;
+  storyHref?: string;
 };
 
 export const EXPERIENCE: Experience[] = [
@@ -76,8 +42,8 @@ export const EXPERIENCE: Experience[] = [
       "Multi-task learning",
       "Computer vision",
     ],
-    createdAt: "2025-06-01T00:00:00Z",
-    theme: { color: "#14384a", ink: "light" },
+    createdAt: "2026-06-01T00:00:00Z",
+    storyHref: "/projects/rgb-d-gesture-recognition",
   },
   {
     slug: "mongol-new-resource",
@@ -94,7 +60,6 @@ export const EXPERIENCE: Experience[] = [
       "Stakeholder coordination",
     ],
     createdAt: "2025-05-01T00:00:00Z",
-    theme: { color: "#594322", ink: "light" },
   },
   // {
   //   slug: "esm-teaching-assistant",
@@ -106,11 +71,10 @@ export const EXPERIENCE: Experience[] = [
   //     "Delivered hands-on lab experiments and applied mathematics workshops for IB Middle Years and Diploma students, translating complex physics and maths concepts into lessons that landed. Alongside that I tutored 15+ students individually across Grades 9–12, raising their average exam score from 3 to 5 on the IB 7-point scale — a 67% improvement — over a six-week support period. Explaining something to a person who is stuck is still the fastest way I know to find out whether I understand it myself.",
   //   skills: ["Teaching", "Physics", "Mathematics", "IB curriculum"],
   //   createdAt: "2023-10-01T00:00:00Z",
-  //   theme: { color: "#2c4e3a", ink: "light" },
   // },
 ];
 
-/** Newest first, same contract as projectsByNewest(). */
+/** Newest first. */
 export const experienceByNewest = (): Experience[] =>
   [...EXPERIENCE].sort(
     (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),

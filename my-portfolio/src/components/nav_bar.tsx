@@ -8,13 +8,13 @@
  *  - top-left  : the "TW" logo mark, which links home.
  *  - top-right : a burger button that slides down a dark glass menu panel.
  *
- * The panel lists the SAME four sections as the home-page hero cards, because
+ * The panel lists the SAME sections as the home-page hero cards, because
  * both read from `src/lib/sections.ts`. Update that one array to change both.
  *
- * Also renders the inline "redirecting header" — the four section links laid
+ * Also renders the inline "redirecting header" — the section links laid
  * out horizontally, centred between the logo and the burger, on screens wide
  * enough to hold them (>=900px). Below that the burger panel is the only
- * navigation, since four inline links plus a logo will not fit a phone.
+ * navigation, since the inline links plus a logo will not fit a phone.
  * The current route is marked with aria-current and an accent underline.
  *
  * Client Component: it owns the open/closed state of the panel, and reads the
@@ -43,6 +43,10 @@ export default function NavBar() {
 
   return (
     <>
+      {/* Solid strip behind the fixed header, so long pages scroll under it
+          instead of through the links. Reads --page-bg, so it follows themes. */}
+      <div className="header-bar" aria-hidden="true" />
+
       <div className="logo-wrapper">
         {/* ACCESSIBILITY — label-content-name-mismatch.
             The accessible name was "Temuulen Wang — home" while the visible
@@ -60,7 +64,8 @@ export default function NavBar() {
       {/* Inline redirecting header — desktop only. */}
       <nav className="header-nav" aria-label="Pages">
         {SECTIONS.map((section) => {
-          const active = pathname === section.href;
+          const active =
+            pathname === section.href || pathname.startsWith(`${section.href}/`);
           return (
             <Link
               key={section.href}

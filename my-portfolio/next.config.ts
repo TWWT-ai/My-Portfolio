@@ -3,6 +3,33 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactCompiler: true,
 
+  async headers() {
+    return [
+      {
+        /**
+         * "Cross-origin isolation" lets the Lab's neural network use several
+         * CPU cores instead of one. It must cover every page, because a
+         * visitor usually reaches /lab by a client-side navigation, which
+         * keeps the headers of the page they landed on.
+         *
+         * The cost: images, scripts or iframes from OTHER sites are blocked
+         * unless that site opts in. Everything here is self-hosted, so nothing
+         * is affected today. Remember this if you ever embed a YouTube video.
+         */
+        source: "/:path*",
+        headers: [
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
+        ],
+      },
+      {
+        // Cached for good. Rename the file (v2, v3...) when the model changes.
+        source: "/models/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
+
   images: {
     /**
      * Ask the image optimizer for AVIF first, WebP second.

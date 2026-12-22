@@ -63,7 +63,7 @@ export default function ContactPage() {
 
       <div className="contact-split">
         <div className="contact-statement">
-          <span className="page-eyebrow">04 — Contact</span>
+          <span className="page-eyebrow">05 — Contact</span>
           <h1 className="contact-headline">
             Let&apos;s build
             <br />

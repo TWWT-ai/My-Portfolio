@@ -555,7 +555,7 @@ const ABOUT_FLOATERS: Floater[] = [
   { S: PixelSpark, top: "53.5%", left: "95%", motion: "bob", dur: "6.5s", delay: "1.5s" },
   { S: PixelCoffee, top: "74.5%", left: "95%", motion: "sway", dur: "9s", delay: "0.3s" },
   { S: PixelBracket, top: "94%", left: "96%", motion: "drift", dur: "12s", delay: "0.9s" },
-  { S: PixelDisk, top: "83.5%", left: "69%", motion: "bob", dur: "10s", delay: "2.1s" },
+  { S: PixelDisk, top: "78%", left: "69%", motion: "bob", dur: "10s", delay: "2.1s" },
 ];
 
 const PROJECT_FLOATERS: Floater[] = [
@@ -596,6 +596,7 @@ const CONTACT_FLOATERS: Floater[] = [
 const SETS = {
   about: ABOUT_FLOATERS,
   projects: PROJECT_FLOATERS,
+  lab: EXPERIENCE_FLOATERS,
   experience: EXPERIENCE_FLOATERS,
   contact: CONTACT_FLOATERS,
 } as const;
@@ -605,7 +606,7 @@ export type SpriteSet = keyof typeof SETS;
 /**
  * The floating layer. `set` picks which arrangement to render, so no two pages
  * show the same sprites in the same places — the point of putting them on every
- * page is lost if all four look identical.
+ * page is lost if they all look identical. (The Lab borrows Experience's.)
  *
  * aria-hidden because these are pure decoration: a screen reader announcing
  * nine unlabelled images before the actual content would be actively hostile.
