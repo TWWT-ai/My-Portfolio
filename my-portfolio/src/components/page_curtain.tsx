@@ -16,6 +16,11 @@
  * resolves once usePathname() reports the new route, i.e. once React has
  * committed the new page, so the browser snapshots the right state.
  *
+ * A click while she is still running ends the run at once and is passed on, so
+ * the transition never makes anyone wait. The browser aims such a click at the
+ * animation instead of the page, so it is repeated on whatever is under the
+ * cursor once the animation is gone.
+ *
  * Every other click is left alone: external links, new-tab clicks
  * (modifier keys, target=_blank), downloads, same-page links, browsers
  * without the View Transitions API, and visitors who prefer reduced motion
@@ -45,11 +50,24 @@ export default function PageCurtain() {
   }, [pathname]);
 
   useEffect(() => {
-    let busy = false;
+    let running: Promise<void> | undefined;
+    let current: ViewTransition | undefined;
 
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (running) {
+        current?.skipTransition();
+        if (e.detail === 0) return; // from the keyboard: it has the right target
+        e.preventDefault();
+        e.stopPropagation();
+        const { clientX, clientY } = e;
+        running.then(() => {
+          const under = document.elementFromPoint(clientX, clientY);
+          under?.closest<HTMLElement>("a[href], button")?.click();
+        });
+        return;
+      }
       const link = (e.target as Element | null)?.closest?.("a[href]");
       if (!(link instanceof HTMLAnchorElement)) return;
       if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return;
@@ -62,10 +80,8 @@ export default function PageCurtain() {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       e.preventDefault();
-      if (busy) return; // a click mid-run is dropped; she is already going
-      busy = true;
-      run(url.pathname + url.search + url.hash, to > from).finally(() => {
-        busy = false;
+      running = run(url.pathname + url.search + url.hash, to > from).finally(() => {
+        running = undefined;
       });
     };
 
@@ -81,7 +97,7 @@ export default function PageCurtain() {
       const html = document.documentElement;
       html.dataset.curtain = forward ? "fwd" : "back";
 
-      const transition = document.startViewTransition(
+      const transition = (current = document.startViewTransition(
         () =>
           new Promise<void>((resolve) => {
             arrived.current = resolve;
@@ -95,7 +111,7 @@ export default function PageCurtain() {
 
             router.push(href);
           }),
-      );
+      ));
 
       // If the browser skips or aborts the transition, the navigation still
       // happens; only the animation is lost. Don't report it as an error.
@@ -115,9 +131,9 @@ export default function PageCurtain() {
       {/* Plain <img>: these are tiny looping GIFs that next/image would turn
           into a still frame. Both load with the page so a run never waits. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={runRight} className="curtain-runner" src="/transition/runner-right.gif" width={66} height={72} alt="" aria-hidden="true" />
+      <img ref={runRight} className="curtain-runner" src="/transition/run-right-40x56.gif" width={80} height={112} alt="" aria-hidden="true" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={runLeft} className="curtain-runner" src="/transition/runner-left.gif" width={66} height={72} alt="" aria-hidden="true" />
+      <img ref={runLeft} className="curtain-runner" src="/transition/run-left-40x56.gif" width={80} height={112} alt="" aria-hidden="true" />
       <div ref={rope} className="curtain-rope" aria-hidden="true" />
     </>
   );

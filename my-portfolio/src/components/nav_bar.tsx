@@ -4,7 +4,7 @@
  * Global navigation, mounted once in `src/app/layout.tsx` so it appears on
  * every route. Two fixed pieces:
  *  - top-left  : the "TW" logo mark, which links home.
- *  - top-right : a round button that slides down a dark glass menu panel.
+ *  - top-right : a round button that slides down a dark menu panel.
  *
  * The panel holds a mini terminal with a guide of commands
  * (components/terminal.tsx). Below 900px it also lists the pages, from

@@ -106,7 +106,7 @@ function closestCommand(word: string) {
 function findProjects(query: string) {
   const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
   const wanted = plain(query);
-  if (!wanted) return [];
+  if (wanted.length < 2) return [];
   const exact = PROJECTS.filter((p) => plain(p.slug) === wanted || plain(p.title) === wanted);
   if (exact.length) return exact;
   return PROJECTS.filter((p) => plain(p.slug).includes(wanted) || plain(p.title).includes(wanted));
@@ -172,6 +172,7 @@ export default function Terminal({ open, onClose }: { open: boolean; onClose: ()
     const lines: Line[] = [{ text: project.title }, { text: project.tagline }];
     if (project.liveUrl) lines.push({ text: "Visit it", href: project.liveUrl });
     if (project.repoUrl) lines.push({ text: "See the code", href: project.repoUrl });
+    else lines.push({ text: "The code for this one is private." });
     return lines;
   }
 

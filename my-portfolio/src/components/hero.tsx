@@ -3,8 +3,8 @@
 /**
  * Home page hero.
  *
- *  - A one-off splash intro (accent blocks splitting top/bottom). Plays once
- *    per visit; a click skips it.
+ *  - A splash intro (accent blocks splitting top/bottom). Plays on every full
+ *    load of Home; a click skips it.
  *  - Headline, a main button into the Lab, and the resume download.
  *  - The portrait: the penguin by default, with the real avatar revealed inside
  *    a soft circle that follows the cursor. On touch, a tap swaps the two.
@@ -22,8 +22,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import PenguinLabel from "@/components/penguin_label";
+import SectionFloes from "@/components/section_floes";
 import { RESUME_PATH } from "@/lib/resume_request";
-import { SECTIONS } from "@/lib/sections";
 
 /** The portrait's real width: half the page minus gaps, and never over 574px. */
 const HERO_IMAGE_SIZES =
@@ -37,41 +38,20 @@ const HERO_IMAGE_SIZES =
 const HERO_IMAGE_QUALITY = 92;
 
 /** 0–1: how quickly the spotlight catches up to the cursor. Lower = smoother. */
-const SPOTLIGHT_EASING = 0.1;
+const SPOTLIGHT_EASING = 0.22;
 
 /**
- * The intro plays once per visit, remembered in sessionStorage. Home can be
- * reached two ways, and each needs its own check:
- *
- *  - Full page load: the script below runs while the HTML is parsed, before
- *    paint, and hides the splash the server sent.
- *  - Link from another page: React builds the hero in the browser, where script
- *    tags never run, so shouldPlayIntro() decides instead.
+ * The intro plays each time Home is loaded or refreshed, but not when a link
+ * brings you here from another page. On a full load the server has already put
+ * the splash in the HTML; after a link click there is none to find.
  */
-const SKIP_INTRO_IF_SEEN =
-  "try{if(sessionStorage.introSeen)document.currentScript.previousElementSibling.style.display='none';sessionStorage.introSeen=1}catch(e){}";
-
 function shouldPlayIntro() {
-  if (typeof window === "undefined") return true;
-  // Hydrating a full page load: the script has already dealt with the splash,
-  // and the first render has to match the server's HTML.
-  if (document.querySelector(".splash")) return true;
-  try {
-    return !sessionStorage.introSeen;
-  } catch {
-    return false;
-  }
+  return typeof window === "undefined" || document.querySelector(".splash") !== null;
 }
 
 export default function Hero() {
   const revealRef = useRef<HTMLDivElement>(null);
   const [intro, setIntro] = useState(shouldPlayIntro);
-
-  useEffect(() => {
-    try {
-      sessionStorage.introSeen = 1;
-    } catch {}
-  }, []);
 
   useEffect(() => {
     const revealLayer = revealRef.current;
@@ -161,28 +141,15 @@ export default function Hero() {
   return (
     <>
       {intro && (
-        <>
-          <div
-            className="splash"
-            aria-hidden="true"
-            onClick={() => setIntro(false)}
-            suppressHydrationWarning
-          >
-            {["top", "bottom"].map((side) => (
-              <div key={side} className={`splash-row splash-row-${side}`}>
-                {Array.from({ length: 5 }, (_, i) => (
-                  <div key={i} className="splash-box" />
-                ))}
-              </div>
-            ))}
-          </div>
-          {/* Inert in the browser, where React would warn that it cannot run. */}
-          <script
-            type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
-            suppressHydrationWarning
-            dangerouslySetInnerHTML={{ __html: SKIP_INTRO_IF_SEEN }}
-          />
-        </>
+        <div className="splash" aria-hidden="true" onClick={() => setIntro(false)}>
+          {["top", "bottom"].map((side) => (
+            <div key={side} className={`splash-row splash-row-${side}`}>
+              {Array.from({ length: 5 }, (_, i) => (
+                <div key={i} className="splash-box" />
+              ))}
+            </div>
+          ))}
+        </div>
       )}
 
       <section className="hero">
@@ -206,26 +173,13 @@ export default function Hero() {
             </p>
 
             <div className="hero-actions cta-animate">
-              <Link href="/lab" className="btn btn-main btn-lg hero-try">
-                Try my gesture AI
+              <Link href="/lab" className="penguin-btn hero-try">
+                <PenguinLabel>Try my gesture AI</PenguinLabel>
               </Link>
-
               {/* A plain <a download>, so it works with middle-click and
-                  without JavaScript. At rest it reads "Get my resume"; on hover
-                  the white label closes and uncovers "Download". The sizer is
-                  an invisible copy that keeps the button's width fixed while
-                  the label shrinks. */}
-              <a href={RESUME_PATH} download className="cta-btn cta-quiet">
-                <span className="cta-sizer" aria-hidden="true">
-                  Get my resume
-                </span>
-                <span className="cta-reveal" aria-hidden="true">
-                  Download
-                  <DownloadArrow />
-                </span>
-                <span className="cta-label">
-                  <span className="cta-label-text">Get my resume</span>
-                </span>
+                  without JavaScript. */}
+              <a href={RESUME_PATH} download className="penguin-btn">
+                <PenguinLabel>Get my resume</PenguinLabel>
               </a>
             </div>
           </div>
@@ -272,42 +226,9 @@ export default function Hero() {
         </div>
 
         <div className="hero-strip">
-          <nav aria-label="Site sections">
-            {SECTIONS.map((section) => (
-              <Link key={section.href} href={section.href} className="strip-link">
-                <span className="strip-title">{section.title}</span>
-                <span className="strip-desc">{section.description}</span>
-              </Link>
-            ))}
-          </nav>
+          <SectionFloes />
         </div>
       </section>
     </>
-  );
-}
-
-/**
- * The downward arrow revealed under the resume CTA on hover.
- *
- * The shaft is a touch longer than usual so it cannot be read as a chevron.
- */
-function DownloadArrow() {
-  return (
-    <svg
-      className="cta-arrow"
-      width={18}
-      height={18}
-      viewBox="0 0 18 18"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M9 3V13M9 13L4.5 8.5M9 13L13.5 8.5"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }
